@@ -60,7 +60,7 @@ Declarative, templated configuration management and system provisioning architec
 
 ## Hardware Profiles
 
-Chassis and hardware detection evaluates dynamically via `hostnamectl chassis` and hostname identification within `.chezmoi.toml.tmpl`.
+`.chezmoi.toml.tmpl` picks the profile from the SMBIOS chassis type (`/sys/class/dmi/id/chassis_type`, read directly so `chezmoi init` works without D-Bus) and the hostname. `setup/install.sh` detects it separately via `hostnamectl chassis`.
 
 ### Desktop Profile (`my-desktop`)
 
