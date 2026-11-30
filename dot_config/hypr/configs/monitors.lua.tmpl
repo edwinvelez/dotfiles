@@ -24,18 +24,46 @@ local internal = {
     scale    = 1.5,
 {{- end }}
 }
-hl.monitor(internal)
-
 -- Clamshell: closing the lid with an external monitor plugged in turns the laptop
 -- screen off and moves its workspaces over. logind ignores the lid while an external
 -- display is connected (HandleLidSwitchDocked=ignore), so it doesn't suspend.
 -- Without an external monitor, logind suspends as usual and this does nothing.
+-- hl.get_monitors() lists enabled monitors only ({ all = true } adds disabled ones).
 local function has_external()
     for _, m in ipairs(hl.get_monitors()) do
         if m.name ~= internal.output then return true end
     end
     return false
 end
+
+-- The lid switch binds below only fire on a change, so this file (re-run by every
+-- `hyprctl reload`, including chezmoi's run_onchange reload script) asks the kernel.
+-- Unreadable or missing state counts as open: the screen stays on, as before.
+local function lid_closed()
+    local p = io.popen("cat /proc/acpi/button/lid/*/state 2>/dev/null")
+    if not p then return false end
+    local state = p:read("*a") or ""
+    p:close()
+    return state:find("closed") ~= nil
+end
+
+local function apply_lid_state()
+    if lid_closed() and has_external() then
+        hl.monitor({ output = internal.output, disabled = true })
+    else
+        hl.monitor(internal)
+    end
+end
+
+apply_lid_state()
+
+-- At login the external monitor may appear after this file runs; recheck when it does.
+-- Re-enabling the laptop screen also fires this, but with the lid open it changes nothing.
+hl.on("monitor.added", function()
+    if lid_closed() and has_external() then
+        hl.monitor({ output = internal.output, disabled = true })
+    end
+end)
 
 hl.bind("switch:on:Lid Switch", function()
     if has_external() then
