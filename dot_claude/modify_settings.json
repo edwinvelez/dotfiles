@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+# chezmoi modify_ script for ~/.claude/settings.json.
+# Claude Code writes this file itself (plugin toggles, /config, "always allow"), so a
+# full managed copy drifts and `chezmoi apply` would undo local changes. Only the keys
+# in MANAGED are enforced, merged over the live file:
+#   - objects merge recursively: unmanaged keys survive (e.g. a plugin enabled locally)
+#   - everything else, arrays included, is replaced: the repo owns the ask/deny
+#     guardrails, so a rule removed here is removed on both machines
+#   - keys not listed here (e.g. an "allow" list Claude Code adds) are left alone
+# To change a managed setting, edit MANAGED below; `chezmoi re-add` can't update a modify_ script.
+# Invalid JSON in the live file fails the apply instead of overwriting the file.
+import json
+import sys
+
+MANAGED = json.loads(r"""
+{
+    "attribution": {
+        "commit": "",
+        "pr": ""
+    },
+    "permissions": {
+        "defaultMode": "auto",
+        "ask": [
+            "Bash(git push *)",
+            "Bash(git reset --hard *)",
+            "Bash(git clean *)",
+            "Bash(sudo *)",
+            "Bash(yay *)",
+            "Bash(paru *)",
+            "Bash(rm -rf *)",
+            "Bash(chezmoi apply *)",
+            "Bash(chezmoi update *)",
+            "Bash(vercel --prod *)",
+            "Bash(vercel deploy *)"
+        ],
+        "deny": [
+            "Read(**/.env)",
+            "Read(**/.env.local)",
+            "Read(**/.env.*.local)",
+            "Read(**/.env.production)",
+            "Read(**/.env.development)",
+            "Read(~/.ssh/**)",
+            "Read(~/.gnupg/**)",
+            "Read(~/.aws/**)",
+            "Edit(~/.ssh/**)",
+            "Edit(~/.gnupg/**)"
+        ]
+    },
+    "statusLine": {
+        "type": "command",
+        "command": "~/.claude/statusline.sh"
+    },
+    "hooks": {
+        "Notification": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "~/.claude/hooks/notify.sh",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "~/.claude/hooks/notify.sh",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ]
+    },
+    "showClearContextOnPlanAccept": true,
+    "enabledPlugins": {
+        "vercel@claude-plugins-official": true
+    }
+}
+""")
+
+
+def merge(live, managed):
+    for key, value in managed.items():
+        if isinstance(value, dict) and isinstance(live.get(key), dict):
+            merge(live[key], value)
+        else:
+            live[key] = value
+    return live
+
+
+raw = sys.stdin.read()
+try:
+    live = json.loads(raw) if raw.strip() else {}
+except json.JSONDecodeError as err:
+    sys.exit(f"~/.claude/settings.json is not valid JSON ({err}); fix it, then re-run chezmoi apply")
+if not isinstance(live, dict):
+    sys.exit("~/.claude/settings.json is not a JSON object; fix it, then re-run chezmoi apply")
+
+sys.stdout.write(json.dumps(merge(live, MANAGED), indent=2) + "\n")

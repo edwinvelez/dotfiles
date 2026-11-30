@@ -154,5 +154,6 @@ chezmoi re-add
 ## Development Conventions
 
 - **Template Naming:** Any file requiring dynamic variable evaluation must use the `.tmpl` suffix.
+- **App-Written Configs:** Files an app rewrites itself (`~/.claude/settings.json`, `~/.config/btop/btop.conf`) are managed by `modify_` scripts that enforce only the listed keys and keep the rest. Edit the keys in the script; `chezmoi re-add` doesn't update `modify_` targets.
 - **Lua Environment Scoping:** Hyprland ships Lua stubs at `/usr/share/hypr/stubs/hl.meta.lua`; the repo-root `.luarc.json` points LuaLS-compatible editors at them for `hl.*` completion (plain `.lua` files only; `.lua.tmpl` templates are not valid Lua until rendered).
 - **Secret Management:** Secrets must not be committed in plaintext; use `chezmoi age` or external secret managers for sensitive credentials.
