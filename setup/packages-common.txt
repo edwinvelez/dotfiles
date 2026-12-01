@@ -142,6 +142,8 @@ reflector
 neovim
 fnm
 bun
+# shellcheck: lint setup/install.sh and the other shell scripts in this repo
+shellcheck
 docker
 docker-compose
 freerdp
