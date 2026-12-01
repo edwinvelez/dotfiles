@@ -129,6 +129,8 @@ update-all
 machine reaches the other on its next `update-all`:
 
 - **Added** to `setup/packages-*.txt`: installed.
+- **Self-installed CLIs** (`claude`, `agy`) in `USER_CLIS` in `setup/install.sh`: installed with the
+  vendor's script when missing from `~/.local/bin`.
 - **Removed**: list it in `setup/packages-removed.txt` (and its units in `services-removed.txt` /
   `user-services-removed.txt`). Those units are disabled, then the packages are uninstalled with
   `pacman -Rns`, which asks first. A unit file chezmoi shipped also goes in `.chezmoiremove`.

@@ -48,7 +48,8 @@ Options:
     -n, --dry-run     Print actions without executing package installation or service changes
     -p, --packages-only
                       Sync packages only: disable units in *-removed.txt, uninstall
-                      packages-removed.txt, install missing manifest packages, then exit
+                      packages-removed.txt, install missing manifest packages and the
+                      claude/agy CLIs, then exit
                       (no Docker, NOCOW, chezmoi or service-enable steps; used by update-all)
     -h, --help        Show this help message
 
@@ -265,6 +266,53 @@ else
     fi
     log_success "Package installation completed."
 fi
+
+# ------------------------------------------------------------------------------
+# Self-Installed CLIs (vendor installers into ~/.local/bin)
+# ------------------------------------------------------------------------------
+# Not in pacman/AUR; each vendor installer drops a self-updating binary in
+# ~/.local/bin (update-all runs their updaters). Only installs when the binary
+# is missing, and runs in --packages-only mode so update-all adds a new entry
+# here to the other machine. Checked by path, not `command -v`: on a fresh
+# machine ~/.local/bin is not yet on PATH (dot_zprofile adds it).
+USER_CLIS=(
+    "claude|https://claude.ai/install.sh"
+    "agy|https://antigravity.google/cli/install.sh"
+)
+
+for entry in "${USER_CLIS[@]}"; do
+    name="${entry%%|*}"
+    url="${entry#*|}"
+    [[ -x "${HOME}/.local/bin/${name}" ]] && continue
+    if [[ ${DRY_RUN} -eq 1 ]]; then
+        log_info "[Dry-Run] Would install ${name} via ${url}"
+        continue
+    fi
+    # Download fully before running: a truncated `curl | bash` can execute a
+    # partial script. Runs as the user, never sudo (both install per-user).
+    log_info "Installing ${name} via ${url}..."
+    installer="$(mktemp)"
+    # Vendor installers append PATH exports to shell rc files (agy's always does,
+    # with no opt-out). Those files are chezmoi-managed and dot_zprofile already
+    # puts ~/.local/bin on PATH, so snapshot them and put them back afterwards.
+    rc_backup="$(mktemp -d)"
+    for rc in .zshrc .zprofile .bashrc .bash_profile .profile; do
+        [[ -f "${HOME}/${rc}" ]] && cp -p "${HOME}/${rc}" "${rc_backup}/${rc}"
+    done
+    if curl -fsSL "${url}" -o "${installer}" && bash "${installer}"; then
+        log_success "Installed ${name} to ~/.local/bin"
+    else
+        log_warn "Failed to install ${name}; re-run or install manually: curl -fsSL ${url} | bash"
+    fi
+    for rc in .zshrc .zprofile .bashrc .bash_profile .profile; do
+        if [[ -f "${rc_backup}/${rc}" ]]; then
+            cmp -s "${rc_backup}/${rc}" "${HOME}/${rc}" || cp -p "${rc_backup}/${rc}" "${HOME}/${rc}"
+        else
+            rm -f "${HOME}/${rc}"   # created by the installer
+        fi
+    done
+    rm -rf "${installer}" "${rc_backup}"
+done
 
 if [[ ${PACKAGES_ONLY} -eq 1 ]]; then
     log_success "Package sync for [${PROFILE}] completed."
