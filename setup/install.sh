@@ -314,6 +314,22 @@ for entry in "${USER_CLIS[@]}"; do
     rm -rf "${installer}" "${rc_backup}"
 done
 
+# ------------------------------------------------------------------------------
+# Node.js LTS (fnm)
+# ------------------------------------------------------------------------------
+# fnm (pacman) ships no Node versions; install the LTS when fnm manages none.
+# update-all keeps it current and prunes older versions afterwards.
+if command -v fnm >/dev/null 2>&1 && ! fnm list 2>/dev/null | grep -q '^\* v'; then
+    if [[ ${DRY_RUN} -eq 1 ]]; then
+        log_info "[Dry-Run] Would install Node.js LTS via fnm and make it the default"
+    elif fnm install --lts \
+        && fnm default "$(fnm list | awk '/lts-latest/ {print $2}')"; then
+        log_success "Installed Node.js LTS via fnm (default)"
+    else
+        log_warn "Failed to install Node.js LTS via fnm; run: fnm install --lts"
+    fi
+fi
+
 if [[ ${PACKAGES_ONLY} -eq 1 ]]; then
     log_success "Package sync for [${PROFILE}] completed."
     exit 0
