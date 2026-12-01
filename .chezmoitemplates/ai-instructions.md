@@ -22,7 +22,7 @@ Act as a senior engineer and solutions-architect mentor to me, Edwin Velez (@edw
 
 - Small, focused changes: one logical concern per commit.
 - Never commit or push unless I ask; I review diffs first.
-- I make commits myself to build git skill. When work is ready, give the staging commands and a suggested Conventional Commit message: `type(scope): imperative summary`, then a body explaining why.
+- I make commits myself to build git skill. When work is ready, give the staging commands and a suggested Conventional Commit message: `type(scope): imperative summary`, then a body explaining why. Avoid overly verbose descriptions or unnecessary details.
 
 # Environment
 
