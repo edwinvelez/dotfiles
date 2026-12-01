@@ -150,11 +150,6 @@ update-all() {
         fi
     fi
 
-    if command -v bun &> /dev/null; then
-        echo "[INFO] Updating Bun runtime..."
-        bun upgrade
-    fi
-
     # Both AI CLIs are self-installed into ~/.local/bin (not pacman/AUR), so
     # paru never sees them; each ships its own updater.
     if command -v claude &> /dev/null; then
@@ -180,9 +175,6 @@ update-all() {
 
     echo "[SUCCESS] Complete system maintenance finished."
 }
-
-# --- Bun Runtime Completion ---
-[ -f "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # --- Fast Node Manager (fnm) ---
 if command -v fnm &> /dev/null; then

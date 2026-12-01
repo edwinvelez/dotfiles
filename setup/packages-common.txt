@@ -141,6 +141,7 @@ reflector
 # --- Development & Virtualization ---
 neovim
 fnm
+bun
 docker
 docker-compose
 freerdp

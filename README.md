@@ -119,7 +119,7 @@ Shell functions defined in `dot_zshrc`:
 # Pull the repo and apply it (chezmoi hot-reloads any changed desktop components)
 dotfiles-sync
 
-# Full maintenance: packages (paru), runtimes (omz, fnm, bun), the claude and agy CLIs,
+# Full maintenance: packages (paru, incl. bun), omz, Node LTS (fnm), the claude and agy CLIs,
 # dotfiles-sync,
 # then install any packages newly added to the setup/ manifests
 update-all

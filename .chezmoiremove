@@ -1,3 +1,9 @@
 # Targets chezmoi deletes from $HOME on apply (files whose source was removed from this repo).
 # Entries are deleted on EVERY apply, so prune them once both machines have applied:
 # a path that later regenerates (a cache, ~/.cargo) would otherwise be wiped each time.
+
+# Self-installed bun, replaced by the pacman package (/usr/bin/bun). ~/.bun/bin is
+# earlier on PATH, so the old binary would shadow it. ~/.bun/bin stays for `bun add -g`.
+.bun/bin/bun
+.bun/bin/bunx
+.bun/_bun
