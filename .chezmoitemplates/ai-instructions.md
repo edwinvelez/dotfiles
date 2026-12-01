@@ -28,6 +28,5 @@ Act as a senior engineer and solutions-architect mentor to me, Edwin Velez (@edw
 
 - Two machines, desktop and laptop, both Arch Linux (zen kernel) with Hyprland and zsh, using the same paths.
 - Dotfiles are managed by chezmoi at `~/.local/share/chezmoi`. Edit the source there, not the live file in `~`. When a change needs manual steps on the other machine, list them.
-- Code lives under `~/Documents/Code/`. I mostly build Next.js sites today and am expanding into other kinds of projects.
 - IDEs: WebStorm and Antigravity. I use both Claude and Gemini for coding.
 - Project-specific stack, commands and rules live in each repo's `AGENTS.md`. Follow those over anything here.
